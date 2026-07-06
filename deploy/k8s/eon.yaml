@@ -1,0 +1,52 @@
+# EON deployment + RBAC (read cluster, cordon/drain/annotate nodes = reversible actions only).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eon
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: eon
+rules:
+  - apiGroups: [""]
+    resources: ["nodes", "pods"]
+    verbs: ["get", "list", "watch", "patch"]           # patch = cordon/annotate (reversible)
+  - apiGroups: [""]
+    resources: ["pods/eviction"]
+    verbs: ["create"]                                   # drain = graceful eviction
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: eon
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: eon }
+subjects: [{ kind: ServiceAccount, name: eon, namespace: default }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eon
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: eon } }
+  template:
+    metadata: { labels: { app: eon } }
+    spec:
+      serviceAccountName: eon
+      containers:
+        - name: eon
+          image: eon-cluster-intelligence:latest   # build locally & `kind load docker-image`
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: EON_ADAPTER, value: "prometheus" }
+            - { name: EON_MODE, value: "advisory" }    # start advisory; flip to enact when trusted
+            - { name: PROMETHEUS_URL, value: "http://prom-kube-prometheus-stack-prometheus.monitoring:9090" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: eon
+spec:
+  selector: { app: eon }
+  ports: [{ port: 8000, targetPort: 8000 }]

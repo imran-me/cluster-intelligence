@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EON · Cluster Intelligence</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='none' stroke='%234d8dff' stroke-width='7'/><circle cx='50' cy='50' r='9' fill='%235fe6dc'/></svg>">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="ai-toolkit.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+
+<!-- reusable line-icon defs: crisp 1.6px strokes, currentColor. No emoji anywhere in the chrome. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2 6 4-14 2 8h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-standup" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-sched" viewBox="0 0 24 24"><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-whatif" viewBox="0 0 24 24"><path d="M6 18V9M12 18V5M18 18v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-doctor" viewBox="0 0 24 24"><path d="M3 12h4l2-5 3 10 2-6h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cost" viewBox="0 0 24 24"><path d="M12 4v16M8.5 8a3.5 3 0 0 1 7 0c0 4-7 2-7 6a3.5 3 0 0 0 7 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></symbol>
+  <symbol id="i-forecast" viewBox="0 0 24 24"><path d="M4 15l5-5 4 3 7-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 5v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="8.4" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24"><path d="M6 4h9l4 4v12H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12h6M9 15.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-7-7 16-2-7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13h6l-2 8 8-11h-6z" fill="currentColor"/></symbol>
+  <symbol id="i-green" viewBox="0 0 24 24"><path d="M5 19c0-8 6-13 14-13 0 8-6 13-14 13z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19c3-4 7-6 11-7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-negotiate" viewBox="0 0 24 24"><path d="M12 4v16M6 8h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6 8l-3 6a3 3 0 0 0 6 0zM18 8l-3 6a3 3 0 0 0 6 0z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-memory" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="4" height="4" fill="currentColor"/><path d="M9 3.5v3M15 3.5v3M9 17.5v3M15 17.5v3M3.5 9h3M3.5 15h3M17.5 9h3M17.5 15h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-curiosity" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.5 8.5l-2.2 4.8L8.5 15.5l2.2-4.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-4.5 8a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L14 9V3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 15h9" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-metrics" viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-7M19 20V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><path d="M12 3l2.3 4.7 5.2.8-3.8 3.6.9 5.1L12 15l-4.6 2.4.9-5.1L4.5 8.5l5.2-.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-stress" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-2 8 9-12h-6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+</defs></svg>
+
+<div id="app">
+
+  <!-- command rail: brand mark, honest mode badge, live tick / model / connection -->
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="26" height="26"><circle cx="20" cy="20" r="14" fill="none" stroke="url(#bg)" stroke-width="3.4"/><ellipse cx="20" cy="20" rx="14" ry="5.6" fill="none" stroke="#5fe6dc" stroke-width="1.6" opacity=".85"/><circle cx="20" cy="20" r="4.2" fill="#fff"/><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d8dff"/><stop offset="1" stop-color="#2f6bff"/></linearGradient></defs></svg>
+      </span>
+      <div class="brand-txt">
+        <b>EON</b><span>Efficiency &amp; Operations Nexus</span>
+      </div>
+    </div>
+    <div class="badge-wrap">
+      <span id="modeBadge" class="badge sim">SIM</span>
+      <span id="modeSub" class="badge-sub">simulated telemetry · honest demo</span>
+    </div>
+    <div class="head-right">
+      <span id="tickInfo" class="tick">tick 0</span>
+      <span id="modelInfo" class="tick">model: --</span>
+      <span id="conn" class="conn off">connecting…</span>
+    </div>
+  </header>
+
+  <!-- tabs: the live Operations floor vs the build-your-own-world Simulation Lab -->
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="ops"><svg class="ic"><use href="#i-map"/></svg>Operations</button>
+    <button class="tab" data-tab="lab"><svg class="ic"><use href="#i-lab"/></svg>Simulation Lab</button>
+  </div>
+
+  <div id="tab-ops" class="tab-panel active">
+
+  <!-- headline metrics. First and last tiles are treated as the hero + risk signal. -->
+  <section class="kpis" id="kpis">
+    <div class="kpi hero"><div class="kpi-v" id="kpiSaved">$0</div><div class="kpi-l">saved today</div></div>
+    <div class="kpi"><div class="kpi-v" id="kpiKwh">0</div><div class="kpi-l">kWh saved</div></div>
+    <div class="kpi"><div class="kpi-v" id="kpiReclaimed">0</div><div class="kpi-l">GPUs reclaimed</div></div>
+    <div class="kpi"><div class="kpi-v" id="kpiPredicted">0</div><div class="kpi-l">failures predicted</div></div>
+    <div class="kpi"><div class="kpi-v" id="kpiPrevented">0</div><div class="kpi-l">failures prevented</div></div>
+    <div class="kpi"><div class="kpi-v" id="kpiUtil">0%</div><div class="kpi-l">utilization</div></div>
+    <div class="kpi risk"><div class="kpi-v" id="kpiRisk">$0</div><div class="kpi-l">at risk now</div></div>
+  </section>
+
+  <!-- scenario controls that drive the honest simulation (SIM/REPLAY only) -->
+  <section class="toolbar" id="toolbar">
+    <span class="tb-label"><svg class="ic"><use href="#i-bolt"/></svg>Scenario</span>
+    <button class="btn danger" data-sim="inject_failure">Inject failure</button>
+    <button class="btn danger" data-sim="inject_failure" data-repeat="3" title="A burst of failures across the fleet">Cascade · 3 failures</button>
+    <button class="btn" data-sim="inject_idle">Inject idle</button>
+    <button class="btn" data-sim="inject_idle" data-body='{"count":10}' title="Flood the cluster with idle-but-reserved GPUs">Flood idle · 10</button>
+    <button class="btn" data-sim="inject_bottleneck" title="Starve a GPU of data - the Cluster Doctor will root-cause it">Inject bottleneck</button>
+    <button class="btn" data-sim="submit_job">Submit job · 6h · 4 GPUs</button>
+    <button class="btn" data-sim="submit_job" data-body='{"gpus":8,"hours":12,"priority":1}' title="A large, urgent job - watch the Scheduler place or refuse it">Big job · 12h · 8 GPUs</button>
+    <button class="btn ghost" data-sim="reset" title="Return to the exact starting demo scenario">↺ Demo reset</button>
+    <span class="tb-hint">Seeded demo - same story every time. One click each.</span>
+  </section>
+
+  <!-- ops floor: what-matters-now on the left, cluster + scheduler on the right -->
+  <main class="grid">
+    <section class="panel standup">
+      <div class="panel-h">
+        <svg class="ph-ic"><use href="#i-standup"/></svg>
+        <div class="ph-txt"><span class="kicker">Live ops</span><h2>Ops Standup</h2></div>
+        <span class="sub" id="incCount">the few things that matter now</span>
+      </div>
+      <div id="incidents" class="incidents"><div class="empty">All clear · cluster healthy</div></div>
+    </section>
+
+    <div class="col-right">
+      <section class="panel">
+        <div class="panel-h">
+          <svg class="ph-ic"><use href="#i-map"/></svg>
+          <div class="ph-txt"><span class="kicker">Topology</span><h2>Cluster Map</h2></div>
+          <span class="sub" id="nodeSummary"></span>
+        </div>
+        <div id="clusterMap" class="cluster"></div>
+        <div class="legend">
+          <span><i class="dot h"></i>healthy</span>
+          <span><i class="dot d"></i>degrading</span>
+          <span><i class="dot c"></i>critical</span>
+          <span><i class="dot f"></i>failed</span>
+          <span><i class="dot i"></i>idle</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h">
+          <svg class="ph-ic"><use href="#i-sched"/></svg>
+          <div class="ph-txt"><span class="kicker">Placement</span><h2>Scheduler</h2></div>
+          <span class="sub">risk-aware placement advice</span>
+        </div>
+        <div id="scheduler" class="scheduler"><div class="empty small">No pending jobs · submit one above</div></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Ask EON + the AI toolkit (isolated ai-toolkit.js / .css) -->
+  <section class="ai-toolkit">
+    <div class="ai-head">
+      <svg class="ph-ic"><use href="#i-ask"/></svg>
+      <div class="ph-txt"><span class="kicker">Reasoning layer</span><h2>Ask EON</h2></div>
+      <span class="tag" id="askSource">rule-based · offline-ready</span>
+    </div>
+
+    <!-- featured: the natural-language console over the live cluster -->
+    <div class="ask-panel">
+      <div id="askLog" class="ask-log">
+        <div class="ask-msg eon">
+          <span class="ask-ava" aria-hidden="true"><svg class="ic"><use href="#i-ask"/></svg></span>
+          <div class="ask-bubble">I read the live cluster - health, cost, risks, journal. Ask me anything, or tell me to act: <b>"fix the risky GPU"</b>, <b>"reclaim idle"</b>, <b>"what if a server dies?"</b></div>
+        </div>
+      </div>
+      <div class="ask-chips">
+        <button class="chip-btn" data-ask="How is the cluster doing right now?">Cluster status</button>
+        <button class="chip-btn" data-ask="Which GPU is most at risk?">Top risk</button>
+        <button class="chip-btn" data-ask="How much are we spending?">Cost</button>
+        <button class="chip-btn" data-ask="Fix the risky GPU">Fix risky GPU</button>
+        <button class="chip-btn" data-ask="Reclaim idle GPUs">Reclaim idle</button>
+        <button class="chip-btn" data-ask="What if a server dies?">What-if failure</button>
+      </div>
+      <div class="ask-input">
+        <input id="askInput" placeholder="Ask EON about the cluster, or give it a command…" autocomplete="off">
+        <button class="btn" id="askSend"><svg class="ic"><use href="#i-send"/></svg>Ask</button>
+      </div>
+    </div>
+
+    <div class="ai-grid">
+
+      <div class="ai-card">
+        <h3><svg class="ic"><use href="#i-whatif"/></svg>What-if Simulator</h3>
+        <p class="ai-cap">Predict a change before you make it.</p>
+        <div class="ai-btns">
+          <button class="btn mini" data-whatif='{"op":"add_gpus","count":2,"gpu_type":"H100"}'>+2 H100</button>
+          <button class="btn mini" data-whatif='{"op":"add_gpus","count":4,"gpu_type":"A100"}'>+4 A100</button>
+          <button class="btn mini danger" data-whatif='{"op":"kill_server"}'>Kill a server</button>
+        </div>
+        <div id="whatifOut" class="ai-out"><div class="ai-empty">Pick a scenario to simulate.</div></div>
+      </div>
+
+      <div class="ai-card">
+        <h3><svg class="ic"><use href="#i-doctor"/></svg>Cluster Doctor</h3>
+        <p class="ai-cap">Root cause in plain English, not just charts.</p>
+        <div id="doctorOut" class="ai-out"><div class="ai-empty">Diagnosing…</div></div>
+      </div>
+
+      <div class="ai-card">
+        <h3><svg class="ic"><use href="#i-cost"/></svg>Idle-GPU Auto-Reclaim</h3>
+        <p class="ai-cap">Spot wasted GPUs and win the money back.</p>
+        <div id="costOut" class="ai-out"><div class="ai-empty">Adding it up…</div></div>
+        <div class="ai-btns" id="reclaimBtns" style="margin-top:9px;display:none">
+          <button class="btn mini" id="reclaimBtn"><svg class="ic"><use href="#i-bolt"/></svg>Reclaim idle GPUs</button>
+        </div>
+      </div>
+
+      <div class="ai-card">
+        <h3><svg class="ic"><use href="#i-auto"/></svg>Auto Scheduler</h3>
+        <p class="ai-cap">Describe a job; EON plans &amp; deploys it.</p>
+        <div class="ai-input">
+          <input id="autoReq" placeholder="e.g. Train Llama 3 70B" autocomplete="off">
+          <button class="btn mini" id="autoPlan">Plan</button>
+        </div>
+        <div id="autoOut" class="ai-out"><div class="ai-empty">Type a job above.</div></div>
+      </div>
+
+      <div class="ai-card">
+        <h3><svg class="ic"><use href="#i-forecast"/></svg>Predictive Failure Radar</h3>
+        <p class="ai-cap">Score every GPU on failure risk, before it happens.</p>
+        <div id="forecastOut" class="ai-out"><div class="ai-empty">Scanning…</div></div>
+        <div class="ai-btns" id="radarBtns" style="margin-top:9px;display:none">
+          <button class="btn mini" id="radarFix"><svg class="ic"><use href="#i-bolt"/></svg>Auto-fix</button>
+          <button class="btn mini ghost" id="radarAsk">Ask EON why</button>
+        </div>
+      </div>
+
+      <div class="ai-card">
+        <h3><svg class="ic"><use href="#i-green"/></svg>Green &amp; Cost Scheduler</h3>
+        <p class="ai-cap">Run batch jobs when power is cheap &amp; clean.</p>
+        <div id="greenOut" class="ai-out"><div class="ai-empty">Finding the best window…</div></div>
+        <div class="ai-btns" id="greenBtns" style="margin-top:9px;display:none">
+          <button class="btn mini" id="greenSchedule">Schedule deferrable jobs</button>
+        </div>
+      </div>
+
+      <div class="ai-card">
+        <h3><svg class="ic"><use href="#i-negotiate"/></svg>Negotiation Engine</h3>
+        <p class="ai-cap">Who gets the GPUs when everyone wants them.</p>
+        <div id="negOut" class="ai-out"><div class="ai-empty">Loading the queue…</div></div>
+        <div class="ai-btns" style="margin-top:9px"><button class="btn mini" id="negResolve">Resolve contention</button></div>
+      </div>
+
+      <div class="ai-card">
+        <h3><svg class="ic"><use href="#i-memory"/></svg>Compute Memory</h3>
+        <p class="ai-cap">What EON learned from past incidents.</p>
+        <div id="memOut" class="ai-out"><div class="ai-empty">Searching memory…</div></div>
+        <div class="ai-btns" id="memBtns" style="margin-top:9px;display:none">
+          <button class="btn mini ghost" id="memApply">Apply remembered fix</button>
+        </div>
+      </div>
+
+      <div class="ai-card">
+        <h3><svg class="ic"><use href="#i-curiosity"/></svg>Curiosity Engine</h3>
+        <p class="ai-cap">What EON explores while the cluster is quiet.</p>
+        <div id="curOut" class="ai-out"><div class="ai-empty">Nothing explored yet…</div></div>
+      </div>
+
+      <div class="ai-card">
+        <h3><svg class="ic"><use href="#i-journal"/></svg>Decision Journal</h3>
+        <p class="ai-cap">Every action EON took, and why.</p>
+        <div class="jr-filter">
+          <input id="jrSearch" placeholder="search decisions…" autocomplete="off">
+          <button class="jr-f active" data-jf="all">All</button>
+          <button class="jr-f" data-jf="migrate">Migrate</button>
+          <button class="jr-f" data-jf="consolidate">Reclaim</button>
+          <button class="jr-f" data-jf="schedule">Schedule</button>
+        </div>
+        <div id="journalOut" class="ai-out"><div class="ai-empty">No decisions logged yet.</div></div>
+      </div>
+
+    </div>
+  </section>
+
+  </div><!-- /tab-ops -->
+
+  <!-- simulation lab (isolated lab.js / lab.css) -->
+  <div id="tab-lab" class="tab-panel">
+
+    <section class="panel lab-hero">
+      <div class="panel-h">
+        <svg class="ph-ic"><use href="#i-world"/></svg>
+        <div class="ph-txt"><span class="kicker">Build your own world</span><h2>Simulation Lab</h2></div>
+        <span class="sub" id="wbStatus">Seeded demo · world not launched</span>
+      </div>
+      <p class="lab-intro">Shape any cluster reality, then hit Launch - EON manages it live: predicting failures, reclaiming waste, scheduling, and recommending, all in real time.</p>
+      <div class="wb-grid">
+        <label class="wb-range">Users <b id="wbUsersV">10,000</b><input id="wbUsers" type="range" min="10" max="10000000" step="10" value="10000"></label>
+        <label class="wb-range">GPU inventory <b id="wbGpusV">32</b><input id="wbGpus" type="range" min="4" max="500" value="32"></label>
+        <label>Company<select id="wbCompany"><option>Startup</option><option>Hospital</option><option>Bank</option><option>University</option><option>Government</option><option>Retail</option><option>Media</option></select></label>
+        <label>AI workload<select id="wbWorkload"><option>LLM</option><option>Vision</option><option>Speech</option><option>Robotics</option><option>Agents</option></select></label>
+        <label>Traffic pattern<select id="wbTraffic"><option>Stable</option><option>Spiky</option><option>Seasonal</option><option>Random</option></select></label>
+        <label>Budget<select id="wbBudget"><option>Low</option><option selected>Medium</option><option>Unlimited</option></select></label>
+        <label>Carbon policy<select id="wbCarbon"><option>Ignore</option><option selected>Balanced</option><option>Green First</option></select></label>
+        <label>Failure rate<select id="wbFailure"><option>None</option><option selected>Low</option><option>Medium</option><option>High</option><option>Catastrophic</option></select></label>
+      </div>
+      <div class="wb-actions">
+        <button class="btn" id="wbLaunch"><svg class="ic"><use href="#i-bolt"/></svg>Launch Simulation</button>
+        <button class="btn ghost" id="wbReset">↺ Back to demo</button>
+      </div>
+    </section>
+
+    <div class="lab-grid">
+      <section class="panel">
+        <div class="panel-h"><svg class="ph-ic"><use href="#i-metrics"/></svg><div class="ph-txt"><span class="kicker">Live scoreboard</span><h2>Metrics</h2></div><span class="sub" id="metricsWorld"></span></div>
+        <div id="metricsGrid" class="metrics-grid"><div class="ai-empty">Launch a world to bring the scoreboard alive.</div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-h"><svg class="ph-ic"><use href="#i-rec"/></svg><div class="ph-txt"><span class="kicker">AI co-pilot</span><h2>Recommendations</h2></div></div>
+        <div id="recOut" class="ai-out"><div class="ai-empty">EON's next best moves appear here.</div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-h"><svg class="ph-ic"><use href="#i-forecast"/></svg><div class="ph-txt"><span class="kicker">Next 12 hours</span><h2>Burst Prediction</h2></div><span class="sub" id="burstPeak"></span></div>
+        <canvas id="burstChart" width="460" height="150"></canvas>
+        <div class="burst-legend"><span><i style="background:var(--accent)"></i>jobs</span><span><i style="background:var(--good)"></i>GPU %</span><span><i style="background:var(--warn)"></i>queue</span></div>
+      </section>
+    </div>
+
+    <div class="lab-grid">
+      <section class="panel">
+        <div class="panel-h"><svg class="ph-ic"><use href="#i-bolt"/></svg><div class="ph-txt"><span class="kicker">Scenario Studio</span><h2>20 worlds, one click</h2></div></div>
+        <div id="scenarioGrid" class="chip-grid"><div class="ai-empty">Loading…</div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-h"><svg class="ph-ic"><use href="#i-stress"/></svg><div class="ph-txt"><span class="kicker">Stress Test Center</span><h2>Break it on purpose</h2></div></div>
+        <div class="lab-sub">Job floods</div>
+        <div id="floodGrid" class="chip-grid"></div>
+        <div class="lab-sub" style="margin-top:9px">Chaos events</div>
+        <div id="stressGrid" class="chip-grid"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-h"><svg class="ph-ic"><use href="#i-auto"/></svg><div class="ph-txt"><span class="kicker">Workload Generator</span><h2>Business → Workload DNA</h2></div></div>
+        <div class="wg-form">
+          <select id="wgCompany"><option>Startup</option><option>Hospital</option><option>Bank</option><option>University</option><option>Government</option></select>
+          <select id="wgModel"><option>LLM</option><option>Vision</option><option>Speech</option><option>Robotics</option><option>Agents</option></select>
+          <select id="wgMode"><option>Training</option><option>Inference</option></select>
+          <select id="wgDataset"><option value="100">100 GB</option><option value="500">500 GB</option><option value="2000" selected>2 TB</option><option value="8000">8 TB</option></select>
+          <button class="btn mini" id="wgGen">Generate</button>
+        </div>
+        <div id="wgOut" class="ai-out"><div class="ai-empty">Describe a workload and EON decodes its DNA.</div></div>
+      </section>
+    </div>
+
+    <div class="lab-grid">
+      <section class="panel">
+        <div class="panel-h"><svg class="ph-ic"><use href="#i-world"/></svg><div class="ph-txt"><span class="kicker">Where should it run?</span><h2>Cluster Intelligence</h2></div></div>
+        <p class="lab-note">Generate a workload, then <b>Place with EON</b> - it scores 13 criteria, packs economically, and picks the best cluster / node / GPU.</p>
+        <div id="placeOut" class="ai-out"><div class="ai-empty">No placement yet - generate a workload and place it.</div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-h"><svg class="ph-ic"><use href="#i-memory"/></svg><div class="ph-txt"><span class="kicker">Learn from the past</span><h2>Compute Memory</h2></div></div>
+        <div id="similarOut" class="ai-out"><div class="ai-empty">Place workloads and EON recalls similar ones.</div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-h"><svg class="ph-ic"><use href="#i-journal"/></svg><div class="ph-txt"><span class="kicker">Flight recorder</span><h2>Decision Replay</h2></div>
+          <button class="btn mini" id="replayPlay" style="margin-left:auto">▶ Replay</button></div>
+        <div id="replayBar" class="replay-bar"><i></i></div>
+        <div id="replayOut" class="ai-out"><div class="ai-empty">Press Replay to animate EON's decisions.</div></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-h"><svg class="ph-ic"><use href="#i-metrics"/></svg><div class="ph-txt"><span class="kicker">Live controls</span><h2>Tune the world in real time</h2></div><span class="sub">every slider updates the running simulation instantly</span></div>
+      <div id="labControls" class="controls-grid"></div>
+    </section>
+
+  </div><!-- /tab-lab -->
+
+  <footer class="foot">
+    <span class="foot-brand">EON</span> · AI Innovation Hackathon 2026 · <span id="footMode">SIM</span>
+    <span class="foot-note">the layer that decides what's worth running, what's about to break, and what's wasting money</span>
+  </footer>
+</div>
+
+<!-- gpu detail drawer - opens on tile / "Inspect" click, filled by openGpu() -->
+<div id="drawer" class="drawer hidden">
+  <div class="drawer-inner">
+    <button class="drawer-x" id="drawerClose" aria-label="close">✕</button>
+    <h3 id="dTitle">GPU</h3>
+    <div id="dPred" class="d-pred"></div>
+    <div class="d-charts">
+      <div class="chartbox"><label>Temperature (°C)</label><canvas id="cTemp" width="440" height="90"></canvas></div>
+      <div class="chartbox"><label>Utilization</label><canvas id="cUtil" width="440" height="90"></canvas></div>
+      <div class="chartbox"><label>Power (W)</label><canvas id="cPower" width="440" height="90"></canvas></div>
+      <div class="chartbox"><label>ECC errors (cumulative)</label><canvas id="cEcc" width="440" height="90"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+<script src="ai-toolkit.js"></script>
+<script src="lab.js"></script>
+
+<!-- EON avatar: an isolated, optional add-on. It renders in its own overlay layer
+     (pointer-events:none, so it never blocks the dashboard) and reads the live stream
+     read-only via cluster-bridge.js. Delete these 6 lines and it's gone without a trace. -->
+<link rel="stylesheet" href="eon/css/companion.css">
+<link rel="stylesheet" href="eon/css/home.css">
+<link rel="stylesheet" href="eon/css/animations.css">
+<script type="importmap">{ "imports": { "three": "./eon/vendor/three.module.js" } }</script>
+<script type="module" src="eon/main.js"></script>
+<script type="module" src="eon/cluster-bridge.js"></script>
+</body>
+</html>

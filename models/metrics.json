@@ -1,0 +1,28 @@
+{
+  "model": "GradientBoostingClassifier",
+  "horizon_minutes": 15,
+  "window": 30,
+  "n_samples": 35261,
+  "n_positive": 3600,
+  "roc_auc": 0.9848,
+  "chosen_threshold": 0.0621,
+  "precision": 0.9004,
+  "recall": 0.9344,
+  "f1": 0.9171,
+  "feature_names": [
+    "temp",
+    "temp_slope",
+    "power",
+    "power_slope",
+    "sm_util",
+    "mem_util",
+    "mem_slope",
+    "ecc_sbe_rate",
+    "ecc_dbe_rate",
+    "xid_recent",
+    "throttle_frac",
+    "util_var",
+    "hot_frac"
+  ],
+  "note": "Trained on synthetic-but-realistic degradation trajectories; retrain on real labeled incidents for production. Held-out (25%) evaluation."
+}

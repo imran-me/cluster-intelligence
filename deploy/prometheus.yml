@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  # NVIDIA DCGM exporter - per-GPU health metrics EON reads in LIVE mode
+  - job_name: dcgm
+    static_configs:
+      - targets: ["dcgm-exporter:9400"]
+
+  # node-exporter (optional) - host CPU/RAM/disk/net
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]

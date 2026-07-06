@@ -1,0 +1,35 @@
+# EON stack.
+#   docker compose up eon                       -> SIM demo at http://localhost:8000 (no GPU needed)
+#   docker compose --profile live up            -> EON + Prometheus + dcgm-exporter (needs a GPU host)
+services:
+
+  eon:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      EON_ADAPTER: ${EON_ADAPTER:-simulator}    # simulator | replay | prometheus
+      EON_MODE: ${EON_MODE:-advisory}           # advisory | enact
+      PROMETHEUS_URL: http://prometheus:9090
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    profiles: ["live"]
+    ports: ["9090:9090"]
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  # NVIDIA DCGM exporter - requires a GPU host + the NVIDIA container runtime.
+  dcgm-exporter:
+    image: nvcr.io/nvidia/k8s/dcgm-exporter:3.3.5-3.4.0-ubuntu22.04
+    profiles: ["live"]
+    ports: ["9400:9400"]
+    cap_add: ["SYS_ADMIN"]
+    # Uncomment on a GPU host with the NVIDIA runtime configured:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: ["gpu"]

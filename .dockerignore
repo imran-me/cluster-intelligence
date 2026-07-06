@@ -1,0 +1,14 @@
+.venv/
+.venv312/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+*.egg-info/
+build/
+dist/
+data/eon_audit.db
+data/eon_journal.db
+data/state.json
+*.html
