@@ -134,3 +134,4 @@ frontend/        the dashboard (app.js, index.html) and the companion UI
 deploy/          Kubernetes and Prometheus config for live mode
 tests/           pytest tests
 ```
+# cluster-intelligence
